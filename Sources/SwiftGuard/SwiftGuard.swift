@@ -21,6 +21,35 @@ public class SwiftGuard {
         #endif
     }
     
+    /// Show prompt asking if user wants to view leaks (like LeakCanary)
+    public static func showLeakPrompt() {
+        #if DEBUG
+        DispatchQueue.main.async {
+            let leakCount = MemoryProfiler.shared.getAllLeaks().count
+            
+            let alert = UIAlertController(
+                title: "🛡️ SwiftGuard",
+                message: leakCount > 0 ? 
+                    "Found \(leakCount) memory leak\(leakCount == 1 ? "" : "s"). View details?" :
+                    "No memory leaks detected yet. Continue monitoring?",
+                preferredStyle: .alert
+            )
+            
+            if leakCount > 0 {
+                alert.addAction(UIAlertAction(title: "View Leaks", style: .default) { _ in
+                    showLeaks()
+                })
+            }
+            
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+            
+            if let topVC = UIApplication.shared.topViewController() {
+                topVC.present(alert, animated: true)
+            }
+        }
+        #endif
+    }
+    
     private static func setupDebugGesture() {
         // Add shake gesture to show debug UI
         NotificationCenter.default.addObserver(
@@ -42,7 +71,7 @@ public class SwiftGuard {
     }
     
     @objc private static func handleTripleTap() {
-        showLeaks()
+        showLeakPrompt()
     }
 }
 
@@ -50,7 +79,7 @@ public class SwiftGuard {
 extension UIApplication {
     open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
         if motion == .motionShake {
-            SwiftGuard.showLeaks()
+            SwiftGuard.showLeakPrompt()
         }
     }
 }

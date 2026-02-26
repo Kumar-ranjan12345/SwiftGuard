@@ -7,7 +7,7 @@ internal class LeakDetector {
     private var timer: Timer?
     internal var detectedLeaks: [MemoryLeak] = []
     private var isMonitoring = false
-    private var reportedLeaks: Set<String> = [] // Track already reported leaks
+    internal var reportedLeaks: Set<String> = [] // Track already reported leaks
     
     func startMonitoring() {
         guard !isMonitoring else { return }
