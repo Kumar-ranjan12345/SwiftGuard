@@ -7,13 +7,14 @@ internal class LeakDetector {
     private var timer: Timer?
     internal var detectedLeaks: [MemoryLeak] = []
     private var isMonitoring = false
+    private var reportedLeaks: Set<String> = [] // Track already reported leaks
     
     func startMonitoring() {
         guard !isMonitoring else { return }
         isMonitoring = true
         
-        // Start periodic memory checks
-        timer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: true) { [weak self] _ in
+        // Start periodic memory checks (less frequent)
+        timer = Timer.scheduledTimer(withTimeInterval: 10.0, repeats: true) { [weak self] _ in
             self?.performLeakCheck()
         }
         
@@ -39,10 +40,18 @@ internal class LeakDetector {
         let allObjects = trackedViewControllers.allObjects
         
         for vc in allObjects {
+            let className = String(describing: type(of: vc))
+            let leakId = "\(className)_\(ObjectIdentifier(vc))"
+            
+            // Skip if already reported
+            if reportedLeaks.contains(leakId) {
+                continue
+            }
+            
             if vc.parent == nil && vc.presentingViewController == nil && vc.view.superview == nil {
                 // This VC might be leaked - it's not in the hierarchy but still alive
                 let leak = MemoryLeak(
-                    className: String(describing: type(of: vc)),
+                    className: className,
                     retainCount: CFGetRetainCount(vc),
                     timestamp: Date(),
                     stackTrace: Thread.callStackSymbols,
@@ -50,6 +59,7 @@ internal class LeakDetector {
                 )
                 
                 detectedLeaks.append(leak)
+                reportedLeaks.insert(leakId) // Mark as reported
                 
                 NotificationCenter.default.post(
                     name: .memoryLeakDetected,
@@ -171,10 +181,16 @@ extension UIViewController {
         
         // Schedule a check to see if this VC gets deallocated
         let className = String(describing: type(of: self))
+        let leakId = "\(className)_\(ObjectIdentifier(self))"
         weak var weakSelf = self
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
             if let strongSelf = weakSelf {
+                // Check if already reported
+                if MemoryProfiler.shared.leakDetector?.reportedLeaks.contains(leakId) == true {
+                    return
+                }
+                
                 // Still alive after 5 seconds - potential leak
                 let leak = MemoryLeak(
                     className: className,
@@ -185,6 +201,7 @@ extension UIViewController {
                 )
                 
                 MemoryProfiler.shared.leakDetector?.detectedLeaks.append(leak)
+                MemoryProfiler.shared.leakDetector?.reportedLeaks.insert(leakId)
                 
                 NotificationCenter.default.post(
                     name: .memoryLeakDetected,
