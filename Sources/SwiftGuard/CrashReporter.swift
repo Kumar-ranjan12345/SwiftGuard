@@ -1,6 +1,11 @@
 import Foundation
 import UIKit
 
+// C-compatible signal handler function
+func handleSignalC(_ signal: Int32) {
+    CrashReporter.handleSignal(signal)
+}
+
 internal class CrashReporter {
     internal var crashReports: [CrashReport] = []
     private var isMonitoring = false
@@ -15,12 +20,12 @@ internal class CrashReporter {
         }
         
         // Set up signal handler for crashes
-        signal(SIGABRT, CrashReporter.handleSignal)
-        signal(SIGILL, CrashReporter.handleSignal)
-        signal(SIGSEGV, CrashReporter.handleSignal)
-        signal(SIGFPE, CrashReporter.handleSignal)
-        signal(SIGBUS, CrashReporter.handleSignal)
-        signal(SIGPIPE, CrashReporter.handleSignal)
+        signal(SIGABRT, handleSignalC)
+        signal(SIGILL, handleSignalC)
+        signal(SIGSEGV, handleSignalC)
+        signal(SIGFPE, handleSignalC)
+        signal(SIGBUS, handleSignalC)
+        signal(SIGPIPE, handleSignalC)
         
         print("🚨 CrashReporter started monitoring")
     }
