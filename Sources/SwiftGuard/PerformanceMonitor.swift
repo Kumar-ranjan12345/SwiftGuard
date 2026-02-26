@@ -80,22 +80,30 @@ internal class PerformanceMonitor {
     }
     
     private func getCPUUsage() -> Double {
-        var info = processor_info_array_t.allocate(capacity: 1)
-        var numCpuInfo: mach_msg_type_number_t = 0
-        var numCpus: natural_t = 0
+        // Simplified CPU usage calculation
+        // For a production implementation, you'd want to use more sophisticated methods
+        var info = mach_task_basic_info()
+        var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size) / 4
         
-        let result = host_processor_info(
-            mach_host_self(),
-            PROCESSOR_CPU_LOAD_INFO,
-            &numCpus,
-            &info,
-            &numCpuInfo
-        )
+        let kerr: kern_return_t = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: 1) {
+                task_info(
+                    mach_task_self_,
+                    task_flavor_t(MACH_TASK_BASIC_INFO),
+                    $0,
+                    &count
+                )
+            }
+        }
         
-        guard result == KERN_SUCCESS else { return 0.0 }
+        if kerr == KERN_SUCCESS {
+            // This is a simplified approach - real CPU usage requires tracking over time
+            // For now, we'll use a basic heuristic based on memory pressure
+            let memoryPressure = Double(info.resident_size) / (100 * 1024 * 1024) // Normalize to 100MB
+            return min(memoryPressure * 10, 100.0) // Scale to percentage, cap at 100%
+        }
         
-        // Simplified CPU calculation - in real implementation you'd track deltas
-        return Double.random(in: 0...100) // Placeholder
+        return 0.0
     }
     
     private func getDiskUsage() -> Int64 {
