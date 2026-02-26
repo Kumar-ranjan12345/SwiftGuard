@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 
 internal class CrashReporter {
-    private var crashReports: [CrashReport] = []
+    internal var crashReports: [CrashReport] = []
     private var isMonitoring = false
     
     func startMonitoring() {

@@ -3,9 +3,9 @@ import UIKit
 import ObjectiveC
 
 internal class LeakDetector {
-    private var trackedViewControllers: NSHashTable<UIViewController> = NSHashTable.weakObjects()
+    internal var trackedViewControllers: NSHashTable<UIViewController> = NSHashTable.weakObjects()
     private var timer: Timer?
-    private var detectedLeaks: [MemoryLeak] = []
+    internal var detectedLeaks: [MemoryLeak] = []
     private var isMonitoring = false
     
     func startMonitoring() {

@@ -4,8 +4,8 @@ import UIKit
 internal class MemoryProfiler {
     static let shared = MemoryProfiler()
     
-    private var leakDetector: LeakDetector?
-    private var crashReporter: CrashReporter?
+    internal var leakDetector: LeakDetector?
+    internal var crashReporter: CrashReporter?
     private var performanceMonitor: PerformanceMonitor?
     private var isRunning = false
     
