@@ -14,7 +14,7 @@ internal class PerformanceMonitor {
             self?.collectMetrics()
         }
         
-        print("PerformanceMonitor started")
+        print("🛡️ PerformanceMonitor started")
     }
     
     func stopMonitoring() {

@@ -44,7 +44,7 @@ internal class MemoryProfiler {
         guard let leak = notification.object as? MemoryLeak else { return }
         
         // Just log it silently like LeakCanary - NO notifications at all!
-        print("SwiftGuard: Memory leak detected in \(leak.className)")
+        print("🛡️ SwiftGuard: Memory leak detected in \(leak.className)")
         
         // That's it! No UI interruption, just silent collection
     }

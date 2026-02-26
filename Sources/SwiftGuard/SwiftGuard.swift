@@ -11,7 +11,12 @@ public class SwiftGuard {
         #if DEBUG
         MemoryProfiler.shared.start()
         setupDebugGesture()
-        print("SwiftGuard installed! Shake device or triple-tap to view leaks")
+        print("🛡️ SwiftGuard installed! Shake device or triple-tap to view leaks")
+        
+        // Add a test method - remove this in production
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            print("🛡️ SwiftGuard: To test leak viewer, call SwiftGuard.showLeaksNow() anywhere in your code")
+        }
         #endif
     }
     
@@ -26,7 +31,26 @@ public class SwiftGuard {
     public static func showLeaksNow() {
         #if DEBUG
         DispatchQueue.main.async {
+            print("🛡️ SwiftGuard: Opening leak viewer...")
             MemoryProfiler.shared.showDebugUI()
+        }
+        #endif
+    }
+    
+    /// Test method - shows a simple alert to verify UI works
+    public static func testUI() {
+        #if DEBUG
+        DispatchQueue.main.async {
+            let alert = UIAlertController(
+                title: "SwiftGuard Test",
+                message: "UI is working! Shake detection should work too.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            
+            if let topVC = UIApplication.shared.topViewController() {
+                topVC.present(alert, animated: true)
+            }
         }
         #endif
     }
@@ -61,13 +85,16 @@ public class SwiftGuard {
     }
     
     private static func setupDebugGesture() {
-        // Set up shake detection
-        ShakeDetector.shared.onShake = {
-            showLeakPrompt()
-        }
-        
-        // Add triple-tap gesture
+        // Set up shake detection with a simpler approach
         DispatchQueue.main.async {
+            // Create a custom window to detect shake
+            let shakeWindow = ShakeDetectionWindow()
+            shakeWindow.isHidden = false
+            shakeWindow.windowLevel = UIWindow.Level.alert + 1
+            shakeWindow.backgroundColor = UIColor.clear
+            shakeWindow.isUserInteractionEnabled = false
+            
+            // Add triple-tap gesture to main window
             if let window = UIApplication.shared.windows.first {
                 let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTripleTap))
                 tapGesture.numberOfTapsRequired = 3
@@ -81,35 +108,13 @@ public class SwiftGuard {
     }
 }
 
-// MARK: - Shake Detector
-internal class ShakeDetector {
-    static let shared = ShakeDetector()
-    var onShake: (() -> Void)?
-    
-    private init() {
-        // Swizzle the motionEnded method
-        swizzleMotionEnded()
-    }
-    
-    private func swizzleMotionEnded() {
-        let originalSelector = #selector(UIWindow.motionEnded(_:with:))
-        let swizzledSelector = #selector(UIWindow.swiftGuard_motionEnded(_:with:))
-        
-        guard let originalMethod = class_getInstanceMethod(UIWindow.self, originalSelector),
-              let swizzledMethod = class_getInstanceMethod(UIWindow.self, swizzledSelector) else {
-            return
-        }
-        
-        method_exchangeImplementations(originalMethod, swizzledMethod)
-    }
-}
-
-extension UIWindow {
-    @objc func swiftGuard_motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
-        swiftGuard_motionEnded(motion, with: event) // Call original
+// MARK: - Shake Detection Window
+internal class ShakeDetectionWindow: UIWindow {
+    override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        super.motionEnded(motion, with: event)
         
         if motion == .motionShake {
-            ShakeDetector.shared.onShake?()
+            SwiftGuard.showLeakPrompt()
         }
     }
 }
