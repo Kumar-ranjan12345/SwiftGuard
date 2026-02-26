@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 // MARK: - Memory Leak Model
 public struct MemoryLeak {
