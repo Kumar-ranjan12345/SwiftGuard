@@ -27,7 +27,7 @@ internal class CrashReporter {
         signal(SIGBUS, handleSignalC)
         signal(SIGPIPE, handleSignalC)
         
-        print("🚨 CrashReporter started monitoring")
+        print("CrashReporter started monitoring")
     }
     
     func stopMonitoring() {

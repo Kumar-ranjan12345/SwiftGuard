@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🛡️ SwiftGuard Setup Script"
+echo "SwiftGuard Setup Script"
 echo "========================"
 
 # Check if git is initialized

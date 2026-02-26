@@ -1,15 +1,15 @@
-# SwiftGuard 🛡️
+# SwiftGuard
 
 A memory leak detection library for iOS, inspired by Android's LeakCanary. Automatically detects memory leaks, crashes, and performance issues in your iOS apps during development.
 
 ## Features
 
-- 🔍 **Automatic Memory Leak Detection** - Detects view controller and object leaks
-- 💥 **Crash Reporting** - Captures and displays crash information
-- 📊 **Performance Monitoring** - Tracks memory usage, CPU, and disk usage
-- 🎯 **Easy Integration** - Just one line of code to get started
-- 📱 **Debug UI** - Beautiful interface to view all detected issues
-- 🤝 **Non-intrusive** - Only active in DEBUG builds
+- **Automatic Memory Leak Detection** - Detects view controller and object leaks
+- **Crash Reporting** - Captures and displays crash information
+- **Performance Monitoring** - Tracks memory usage, CPU, and disk usage
+- **Easy Integration** - Just one line of code to get started
+- **Debug UI** - Beautiful interface to view all detected issues
+- **Non-intrusive** - Only active in DEBUG builds
 
 ## Installation
 
@@ -52,13 +52,33 @@ func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options conn
 
 That's it! 🎉
 
-### Viewing Leaks
+### How to View Leaks
 
-SwiftGuard works exactly like LeakCanary - it detects leaks silently in the background:
+SwiftGuard detects leaks silently in the background. To view detected leaks:
 
-1. **Shake your device** - Shows prompt asking if you want to view leaks
-2. **Triple-tap anywhere** - Shows prompt asking if you want to view leaks  
-3. **Programmatically** - Call `SwiftGuard.showLeakPrompt()` for prompt or `SwiftGuard.showLeaks()` to go directly to viewer
+**Method 1: Shake Device**
+- Shake your iOS device
+- A prompt will appear asking if you want to view leaks
+- Tap "View Leaks" to open the leak viewer
+
+**Method 2: Triple-tap Screen**  
+- Triple-tap anywhere on the screen
+- Same prompt will appear
+
+**Method 3: Programmatically**
+```swift
+// Show prompt first
+SwiftGuard.showLeakPrompt()
+
+// Or go directly to leak viewer
+SwiftGuard.showLeaksNow()
+```
+
+**Method 4: For Testing**
+```swift
+// In your code, add this to test the leak viewer
+SwiftGuard.showLeaksNow()
+```
 
 ### What Gets Detected
 
@@ -72,21 +92,21 @@ SwiftGuard works exactly like LeakCanary - it detects leaks silently in the back
 SwiftGuard runs completely silently in the background:
 
 ```
-🛡️ SwiftGuard installed! Shake device or triple-tap to check for leaks
-🔍 LeakDetector started monitoring
-🚨 CrashReporter started monitoring  
-📊 PerformanceMonitor started
+SwiftGuard installed! Shake device or triple-tap to check for leaks
+LeakDetector started monitoring
+CrashReporter started monitoring  
+PerformanceMonitor started
 
 // When leaks are detected (only in console):
-🛡️ SwiftGuard: Memory leak detected in MyViewController
+SwiftGuard: Memory leak detected in MyViewController
 ```
 
 **No interruptions to your development flow!** Shake when you want to check for leaks.
 
 The debug UI shows:
-- 🔴 **Leaks tab**: All detected memory leaks with retain counts
-- 💥 **Crashes tab**: Crash reports with stack traces
-- 📊 **Performance tab**: Current memory and CPU usage
+- **Leaks tab**: All detected memory leaks with retain counts
+- **Crashes tab**: Crash reports with stack traces
+- **Performance tab**: Current memory and CPU usage
 
 ## How It Works
 

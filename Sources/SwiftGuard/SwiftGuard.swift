@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import ObjectiveC
 
 /// Main entry point for SwiftGuard - just like Android's LeakCanary
 public class SwiftGuard {
@@ -10,7 +11,7 @@ public class SwiftGuard {
         #if DEBUG
         MemoryProfiler.shared.start()
         setupDebugGesture()
-        print("🛡️ SwiftGuard installed! Shake device or triple-tap to view leaks")
+        print("SwiftGuard installed! Shake device or triple-tap to view leaks")
         #endif
     }
     
@@ -21,6 +22,15 @@ public class SwiftGuard {
         #endif
     }
     
+    /// Show leaks immediately (for testing)
+    public static func showLeaksNow() {
+        #if DEBUG
+        DispatchQueue.main.async {
+            MemoryProfiler.shared.showDebugUI()
+        }
+        #endif
+    }
+    
     /// Show prompt asking if user wants to view leaks (like LeakCanary)
     public static func showLeakPrompt() {
         #if DEBUG
@@ -28,7 +38,7 @@ public class SwiftGuard {
             let leakCount = MemoryProfiler.shared.getAllLeaks().count
             
             let alert = UIAlertController(
-                title: "🛡️ SwiftGuard",
+                title: "SwiftGuard",
                 message: leakCount > 0 ? 
                     "Found \(leakCount) memory leak\(leakCount == 1 ? "" : "s"). View details?" :
                     "No memory leaks detected yet. Continue monitoring?",
@@ -51,13 +61,9 @@ public class SwiftGuard {
     }
     
     private static func setupDebugGesture() {
-        // Add shake gesture to show debug UI
-        NotificationCenter.default.addObserver(
-            forName: UIDevice.orientationDidChangeNotification,
-            object: nil,
-            queue: .main
-        ) { _ in
-            // This will be triggered by shake gesture via motion events
+        // Set up shake detection
+        ShakeDetector.shared.onShake = {
+            showLeakPrompt()
         }
         
         // Add triple-tap gesture
@@ -75,11 +81,35 @@ public class SwiftGuard {
     }
 }
 
-// MARK: - UIApplication Extension for Shake Detection
-extension UIApplication {
-    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+// MARK: - Shake Detector
+internal class ShakeDetector {
+    static let shared = ShakeDetector()
+    var onShake: (() -> Void)?
+    
+    private init() {
+        // Swizzle the motionEnded method
+        swizzleMotionEnded()
+    }
+    
+    private func swizzleMotionEnded() {
+        let originalSelector = #selector(UIWindow.motionEnded(_:with:))
+        let swizzledSelector = #selector(UIWindow.swiftGuard_motionEnded(_:with:))
+        
+        guard let originalMethod = class_getInstanceMethod(UIWindow.self, originalSelector),
+              let swizzledMethod = class_getInstanceMethod(UIWindow.self, swizzledSelector) else {
+            return
+        }
+        
+        method_exchangeImplementations(originalMethod, swizzledMethod)
+    }
+}
+
+extension UIWindow {
+    @objc func swiftGuard_motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        swiftGuard_motionEnded(motion, with: event) // Call original
+        
         if motion == .motionShake {
-            SwiftGuard.showLeakPrompt()
+            ShakeDetector.shared.onShake?()
         }
     }
 }

@@ -15,7 +15,7 @@ internal class LeakCanaryViewController: UIViewController {
     }
     
     private func setupUI() {
-        title = "🛡️ SwiftGuard"
+        title = "SwiftGuard"
         view.backgroundColor = .systemBackground
         
         navigationItem.rightBarButtonItem = UIBarButtonItem(
@@ -140,7 +140,7 @@ class LeakCell: UITableViewCell {
     }
     
     func configure(with leak: MemoryLeak) {
-        textLabel?.text = "🔴 \(leak.className)"
+        textLabel?.text = "LEAK: \(leak.className)"
         detailTextLabel?.text = "Retain count: \(leak.retainCount) • \(formatDate(leak.timestamp))"
         accessoryType = .disclosureIndicator
     }
@@ -163,7 +163,7 @@ class CrashCell: UITableViewCell {
     }
     
     func configure(with crash: CrashReport) {
-        textLabel?.text = "💥 \(crash.crashType)"
+        textLabel?.text = "CRASH: \(crash.crashType)"
         detailTextLabel?.text = "\(crash.deviceInfo) • \(formatDate(crash.timestamp))"
         accessoryType = .disclosureIndicator
     }
@@ -187,7 +187,7 @@ class PerformanceCell: UITableViewCell {
     
     func configure(with metrics: PerformanceMetrics) {
         let memoryMB = metrics.memoryUsage / 1024 / 1024
-        textLabel?.text = "📊 Current Performance"
+        textLabel?.text = "Current Performance"
         detailTextLabel?.text = "Memory: \(memoryMB)MB • CPU: \(String(format: "%.1f", metrics.cpuUsage))%"
     }
 }

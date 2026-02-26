@@ -53,20 +53,20 @@ internal class LeakDetailViewController: UIViewController {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         
         // Class name
-        let classLabel = createInfoView(title: "Class", value: leak.className, icon: "🏷️")
+        let classLabel = createInfoView(title: "Class", value: leak.className, icon: "CLASS")
         
         // Retain count
-        let retainLabel = createInfoView(title: "Retain Count", value: "\(leak.retainCount)", icon: "🔢")
+        let retainLabel = createInfoView(title: "Retain Count", value: "\(leak.retainCount)", icon: "COUNT")
         
         // Memory size
         let memorySize = leak.memorySize > 0 ? "\(leak.memorySize / 1024) KB" : "Unknown"
-        let memoryLabel = createInfoView(title: "Memory Size", value: memorySize, icon: "💾")
+        let memoryLabel = createInfoView(title: "Memory Size", value: memorySize, icon: "MEM")
         
         // Timestamp
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         formatter.timeStyle = .medium
-        let timeLabel = createInfoView(title: "Detected At", value: formatter.string(from: leak.timestamp), icon: "⏰")
+        let timeLabel = createInfoView(title: "Detected At", value: formatter.string(from: leak.timestamp), icon: "TIME")
         
         // Stack trace
         let stackTraceView = createStackTraceView()
@@ -139,7 +139,7 @@ internal class LeakDetailViewController: UIViewController {
         containerView.layer.cornerRadius = 8
         
         let titleLabel = UILabel()
-        titleLabel.text = "📋 Stack Trace"
+        titleLabel.text = "Stack Trace"
         titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         
@@ -223,19 +223,19 @@ internal class CrashDetailViewController: UIViewController {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         
         // Crash type
-        let typeLabel = createInfoView(title: "Crash Type", value: crash.crashType, icon: "💥")
+        let typeLabel = createInfoView(title: "Crash Type", value: crash.crashType, icon: "CRASH")
         
         // App version
-        let versionLabel = createInfoView(title: "App Version", value: crash.appVersion, icon: "📱")
+        let versionLabel = createInfoView(title: "App Version", value: crash.appVersion, icon: "APP")
         
         // Device info
-        let deviceLabel = createInfoView(title: "Device", value: crash.deviceInfo, icon: "📱")
+        let deviceLabel = createInfoView(title: "Device", value: crash.deviceInfo, icon: "DEV")
         
         // Timestamp
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
         formatter.timeStyle = .medium
-        let timeLabel = createInfoView(title: "Crashed At", value: formatter.string(from: crash.timestamp), icon: "⏰")
+        let timeLabel = createInfoView(title: "Crashed At", value: formatter.string(from: crash.timestamp), icon: "TIME")
         
         // Stack trace
         let stackTraceView = createStackTraceView()
@@ -308,7 +308,7 @@ internal class CrashDetailViewController: UIViewController {
         containerView.layer.cornerRadius = 8
         
         let titleLabel = UILabel()
-        titleLabel.text = "📋 Stack Trace"
+        titleLabel.text = "Stack Trace"
         titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         

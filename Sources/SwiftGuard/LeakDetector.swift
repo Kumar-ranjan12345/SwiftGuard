@@ -21,7 +21,7 @@ internal class LeakDetector {
         // Swizzle UIViewController methods to track lifecycle
         swizzleViewControllerMethods()
         
-        print("🔍 LeakDetector started monitoring")
+        print("LeakDetector started monitoring")
     }
     
     func stopMonitoring() {
