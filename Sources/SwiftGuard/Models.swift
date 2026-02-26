@@ -41,13 +41,13 @@ public struct CrashReport {
         timestamp: Date = Date(),
         stackTrace: [String] = Thread.callStackSymbols,
         appVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown",
-        deviceInfo: String = UIDevice.current.model
+        deviceInfo: String? = nil
     ) {
         self.crashType = crashType
         self.timestamp = timestamp
         self.stackTrace = stackTrace
         self.appVersion = appVersion
-        self.deviceInfo = deviceInfo
+        self.deviceInfo = deviceInfo ?? UIDevice.current.model
     }
 }
 
